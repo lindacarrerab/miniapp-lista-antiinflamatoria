@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista Anti-Inflamatoria (Edición Mercado)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="importmap">
+        {
+            "imports": {
+                "react": "https://esm.sh/react@18.2.0",
+                "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+                "lucide-react": "https://esm.sh/lucide-react@0.344.0"
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans p-2 sm:p-6 md:p-8">
+
+    <div id="root" class="w-full max-w-2xl mx-auto"></div>
+
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { ShoppingCart, Search, Leaf, Apple, Droplet, Flame, Info, Check, Plus, Trash2, ShieldCheck } from 'lucide-react';
+
+        // --- BASE DE DATOS DE AUDITORÍA (Enfoque Hígado Graso) ---
+        const auditorDb = [
+            { term: 'azúcar', status: 'danger', title: 'Azúcar Refinada', msg: 'Inflama el hígado directamente. El hígado la convierte en grasa (lipogénesis de novo). Evítala.' },
+            { term: 'refresco', status: 'danger', title: 'Refrescos / Gaseosas', msg: 'Contienen jarabe de maíz de alta fructosa. Es el enemigo #1 del hígado graso.' },
+            { term: 'embutido', status: 'danger', title: 'Embutidos / Salchichas', msg: 'Cargados de nitritos, sodio y grasas saturadas. Inflamación pura.' },
+            { term: 'girasol', status: 'danger', title: 'Aceite de Girasol / Soja', msg: 'Altos en Omega-6 pro-inflamatorio. Prioriza aceite de oliva.' },
+            { term: 'margarina', status: 'danger', title: 'Margarina', msg: 'Suele contener grasas trans que el hígado no puede procesar.' },
+            { term: 'pan blanco', status: 'warning', title: 'Pan Blanco / Harinas', msg: 'Pico de insulina alto. Si lo comes, que sea integral y moderado.' },
+            { term: 'miel', status: 'warning', title: 'Miel', msg: 'Es natural pero es fructosa concentrada. Consumir con mucha moderación.' },
+            { term: 'cúrcuma', status: 'safe', title: 'Cúrcuma', msg: 'Un potente anti-inflamatorio natural. Úsala siempre.' },
+            { term: 'ajo', status: 'safe', title: 'Ajo', msg: 'Ayuda al hígado a depurar toxinas naturalmente.' },
+            { term: 'café', status: 'safe', title: 'Café (Sin azúcar)', msg: 'Estudios muestran que ayuda a reducir la grasa en el hígado.' },
+            { term: 'té verde', status: 'safe', title: 'Té Verde', msg: 'Excelente fuente de antioxidantes para proteger tu hígado.' },
+            { term: 'alcachofa', status: 'safe', title: 'Alcachofa', msg: 'Es el mejor amigo del hígado; ayuda a la producción de bilis.' }
+        ];
+
+        // --- LISTA COMPLETA DE MERCADO (CATEGORIZADA - Exhaustiva) ---
+        const checklistData = [
+            { id: 'cat_verduras', title: 'Vegetales Frescos', icon: <Leaf className="w-5 h-5 text-emerald-500" />, items: [
+                { id: 'v_esp', label: 'Espinaca / Acelga / Kale' },
+                { id: 'v_bro', label: 'Brócoli / Coliflor' },
+                { id: 'v_lec', label: 'Lechuga (cualquier tipo)' },
+                { id: 'v_pep', label: 'Pepino' },
+                { id: 'v_tom', label: 'Tomate' },
+                { id: 'v_zan', label: 'Zanahoria' },
+                { id: 'v_cal', label: 'Calabacín / Zucchini' },
+                { id: 'v_zap', label: 'Zapallo / Calabaza / Ahuyama' },
+                { id: 'v_cha', label: 'Champiñones / Hongos' },
+                { id: 'v_ajo', label: 'Ajo y Cebolla' },
+                { id: 'v_mor', label: 'Pimientos / Morrones' },
+                { id: 'v_alc', label: 'Alcachofa' },
+                { id: 'v_esp', label: 'Espárragos' }
+            ]},
+            { id: 'cat_carb', title: 'Carbohidratos y Legumbres', icon: <Apple className="w-5 h-5 text-amber-600" />, items: [
+                { id: 'c_arr', label: 'Arroz Integral o Grano Entero' },
+                { id: 'c_pap', label: 'Papa / Patata (cocida y enfriada)' },
+                { id: 'c_cam', label: 'Camote / Batata / Boniato' },
+                { id: 'c_len', label: 'Lentejas' },
+                { id: 'c_fri', label: 'Frijoles / Porotos / Caraotas' },
+                { id: 'c_gar', label: 'Garbanzos' },
+                { id: 'c_ave', label: 'Avena en hojuelas' },
+                { id: 'c_qui', label: 'Quinoa' }
+            ]},
+            { id: 'cat_grasas', title: 'Grasas y Proteínas', icon: <Droplet className="w-5 h-5 text-sky-500" />, items: [
+                { id: 'g_oli', label: 'Aceite de Oliva Extra Virgen' },
+                { id: 'g_agu', label: 'Aguacate / Palta' },
+                { id: 'g_nue', label: 'Nueces / Maní / Almendras' },
+                { id: 'g_sem', label: 'Semillas de Chía o Lino' },
+                { id: 'g_hue', label: 'Huevos' },
+                { id: 'g_pol', label: 'Pechuga de Pollo' },
+                { id: 'g_pes', label: 'Pescado (Sardina/Atún/Salmón)' }
+            ]},
+            { id: 'cat_extra', title: 'Botiquín Natural', icon: <ShieldCheck className="w-5 h-5 text-indigo-500" />, items: [
+                { id: 'e_cur', label: 'Cúrcuma' },
+                { id: 'e_jen', label: 'Jengibre fresco' },
+                { id: 'e_lim', label: 'Limón' },
+                { id: 'e_caf', label: 'Café (Grano o molido)' },
+                { id: 'e_tea', label: 'Té Verde' },
+                { id: 'e_vin', label: 'Vinagre de Manzana Orgánico' }
+            ]}
+        ];
+
+        function App() {
+            const [searchQuery, setSearchQuery] = useState('');
+            const [auditResults, setAuditResults] = useState(null);
+            const [needToBuy, setNeedToBuy] = useState({});
+            const [boughtItems, setBoughtItems] = useState({});
+            const [activeTab, setActiveTab] = useState('despensa');
+
+            const handleToggleNeed = (id) => setNeedToBuy(prev => ({ ...prev, [id]: !prev[id] }));
+            const handleToggleBought = (id) => setBoughtItems(prev => ({ ...prev, [id]: !prev[id] }));
+
+            const handleAuditSearch = (e) => {
+                const query = e.target.value.toLowerCase();
+                setSearchQuery(e.target.value);
+                if (query.length < 2) { setAuditResults(null); return; }
+                const matches = auditorDb.filter(item => item.term.includes(query) || item.title.toLowerCase().includes(query));
+                setAuditResults(matches);
+            };
+
+            return (
+                <div className="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+                    <div className="bg-emerald-600 px-6 py-6 text-center">
+                        <h1 className="text-xl font-bold text-white">Mi Despensa Anti-Inflamatoria</h1>
+                        <p className="text-emerald-100 text-xs mt-1">Herramienta para control de Hígado Graso</p>
+                    </div>
+
+                    <div className="p-4 space-y-6">
+                        {/* Auditor */}
+                        <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <h2 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2 flex items-center gap-2">
+                                <Search className="w-3 h-3" /> Auditor de Ingredientes
+                            </h2>
+                            <input type="text" onChange={handleAuditSearch} placeholder="¿Es sano? Busca ej: azúcar, aceite..." className="w-full p-2 border rounded-lg text-sm mb-2" />
+                            {searchQuery.length > 1 && (
+                                <div className="space-y-2">
+                                    {auditResults && auditResults.length > 0 ? auditResults.map((item, idx) => (
+                                        <div key={idx} className={`p-3 rounded-lg text-sm border ${item.status === 'danger' ? 'bg-rose-50 border-rose-200 text-rose-800' : item.status === 'warning' ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'}`}>
+                                            <strong>{item.title}:</strong> {item.msg}
+                                        </div>
+                                    )) : (
+                                        <div className="p-3 text-sm text-slate-600 bg-slate-100 rounded-lg">Regla de oro: Si es ultraprocesado o tiene ingredientes que no puedes pronunciar, evítalo.</div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Tabs */}
+                        <div className="flex bg-slate-100 p-1 rounded-lg">
+                            <button onClick={() => setActiveTab('despensa')} className={`flex-1 py-2 text-xs font-bold rounded ${activeTab === 'despensa' ? 'bg-white shadow' : ''}`}>1. REVISAR DESPENSA</button>
+                            <button onClick={() => setActiveTab('lista')} className={`flex-1 py-2 text-xs font-bold rounded ${activeTab === 'lista' ? 'bg-white shadow' : ''}`}>2. AL SUPERMERCADO</button>
+                        </div>
+
+                        {activeTab === 'despensa' ? (
+                            <div className="space-y-6">
+                                {checklistData.map(cat => (
+                                    <div key={cat.id}>
+                                        <h3 className="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">{cat.icon} {cat.title}</h3>
+                                        <div className="grid grid-cols-1 gap-2">
+                                            {cat.items.map(item => (
+                                                <button key={item.id} onClick={() => handleToggleNeed(item.id)} className={`flex items-center justify-between p-3 rounded-lg border text-sm transition ${needToBuy[item.id] ? 'bg-emerald-600 text-white' : 'bg-slate-50 hover:bg-slate-100'}`}>
+                                                    {item.label}
+                                                    {needToBuy[item.id] ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="space-y-4">
+                                {checklistData.map(cat => {
+                                    const itemsToBuy = cat.items.filter(i => needToBuy[i.id]);
+                                    if(itemsToBuy.length === 0) return null;
+                                    return (
+                                        <div key={cat.id}>
+                                            <h3 className="text-sm font-bold text-slate-800 mb-2 underline">{cat.title}</h3>
+                                            {itemsToBuy.map(item => (
+                                                <div key={item.id} onClick={() => handleToggleBought(item.id)} className={`flex items-center p-3 border rounded-lg cursor-pointer mb-2 transition ${boughtItems[item.id] ? 'bg-emerald-50 opacity-50 line-through' : 'bg-white'}`}>
+                                                    <div className={`w-4 h-4 border rounded mr-3 ${boughtItems[item.id] ? 'bg-emerald-500' : ''}`}></div>
+                                                    <span className="text-sm">{item.label}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )
+                                })}
+                                {Object.keys(needToBuy).filter(k => needToBuy[k]).length === 0 && (
+                                    <p className="text-center text-sm text-slate-500 py-10">No has seleccionado nada. ¡Ve a "Revisar Despensa" y añade productos!</p>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
